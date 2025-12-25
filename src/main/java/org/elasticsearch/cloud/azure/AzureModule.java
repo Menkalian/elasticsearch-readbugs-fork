@@ -20,14 +20,24 @@
 package org.elasticsearch.cloud.azure;
 
 import org.elasticsearch.common.inject.AbstractModule;
+import org.elasticsearch.common.inject.Inject;
+import org.elasticsearch.common.settings.Settings;
 
 /**
  *
  */
 public class AzureModule extends AbstractModule {
+    private Settings settings;
+
+    @Inject
+    public AzureModule(Settings settings) {
+        this.settings = settings;
+    }
 
     @Override
     protected void configure() {
-        bind(AzureComputeService.class).asEagerSingleton();
+        bind(AzureComputeService.class)
+                .to(settings.getAsClass("cloud.azure.api.impl", AzureComputeServiceImpl.class))
+                .asEagerSingleton();
     }
 }
